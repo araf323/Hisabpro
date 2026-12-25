@@ -1,3 +1,4 @@
+YAML
 name: Build HisabPro APK
 
 on:
@@ -6,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,13 +20,18 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Build APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          unzip -q HisabPro-Android-Project.zip -d project
+          gradle -p project/HisabPro-Android-Project assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: HisabPro-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: project/HisabPro-Android-Project/app/build/outputs/apk/debug/*.apk
